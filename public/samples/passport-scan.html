@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passport Scan</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #2d3748;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    .scan-container {
+      background: #1a202c;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+    .passport {
+      background: linear-gradient(135deg, #742a2a 0%, #9b2c2c 50%, #742a2a 100%);
+      width: 500px;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .passport-header {
+      text-align: center;
+      color: #fbd38d;
+      margin-bottom: 20px;
+    }
+    .passport-header .country {
+      font-size: 14px;
+      letter-spacing: 3px;
+      margin-bottom: 5px;
+    }
+    .passport-header .crest {
+      width: 60px;
+      height: 60px;
+      background: #fbd38d;
+      border-radius: 50%;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #742a2a;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .passport-header .type {
+      font-size: 18px;
+      letter-spacing: 5px;
+    }
+    .passport-content {
+      background: white;
+      padding: 20px;
+      border-radius: 4px;
+      display: flex;
+      gap: 20px;
+    }
+    .photo-section {
+      width: 120px;
+      flex-shrink: 0;
+    }
+    .photo {
+      width: 120px;
+      height: 150px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e0 100%);
+      border: 1px solid #a0aec0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #718096;
+      font-size: 48px;
+    }
+    .details-section {
+      flex: 1;
+      font-size: 11px;
+    }
+    .detail-row {
+      display: flex;
+      margin-bottom: 8px;
+    }
+    .detail-label {
+      width: 100px;
+      color: #718096;
+      text-transform: uppercase;
+      font-size: 9px;
+    }
+    .detail-value {
+      flex: 1;
+      font-weight: bold;
+      color: #1a202c;
+      font-size: 12px;
+    }
+    .mrz {
+      background: #f7fafc;
+      padding: 15px;
+      margin-top: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: #1a202c;
+      border: 1px solid #e2e8f0;
+    }
+    .scan-notice {
+      text-align: center;
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(251, 211, 141, 0.1);
+      border: 1px dashed #fbd38d;
+      border-radius: 4px;
+    }
+    .scan-notice p {
+      color: #fbd38d;
+      font-size: 12px;
+    }
+    .warning-badge {
+      display: inline-block;
+      background: #f6ad55;
+      color: #1a202c;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="scan-container">
+    <div class="passport">
+      <div class="passport-header">
+        <div class="country">UNITED KINGDOM OF GREAT BRITAIN<br>AND NORTHERN IRELAND</div>
+        <div class="crest">UK</div>
+        <div class="type">PASSPORT</div>
+      </div>
+      
+      <div class="passport-content">
+        <div class="photo-section">
+          <div class="photo">JS</div>
+        </div>
+        
+        <div class="details-section">
+          <div class="detail-row">
+            <span class="detail-label">Type</span>
+            <span class="detail-value">P</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Country Code</span>
+            <span class="detail-value">GBR</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Surname</span>
+            <span class="detail-value">SMITH</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Given Names</span>
+            <span class="detail-value">JOHN WILLIAM</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Nationality</span>
+            <span class="detail-value">BRITISH CITIZEN</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Date of Birth</span>
+            <span class="detail-value">15 MAR 1980</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Sex</span>
+            <span class="detail-value">M</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Place of Birth</span>
+            <span class="detail-value">LONDON</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Date of Issue</span>
+            <span class="detail-value">20 JUN 2020</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Date of Expiry</span>
+            <span class="detail-value">20 JUN 2030</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Passport No.</span>
+            <span class="detail-value">533445678</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mrz">
+        P&lt;GBRSMITH&lt;&lt;JOHN&lt;WILLIAM&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>
+        5334456780GBR8003152M3006208&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;04
+      </div>
+    </div>
+    
+    <div class="scan-notice">
+      <span class="warning-badge">QUALITY ISSUE</span>
+      <p>This scan appears to have some areas that are partially obscured.<br>A clearer copy may be required for verification.</p>
+    </div>
+  </div>
+</body>
+</html>

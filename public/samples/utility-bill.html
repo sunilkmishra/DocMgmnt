@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utility Bill</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .document {
+      background: white;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      border: 1px solid #ddd;
+    }
+    .header {
+      background: linear-gradient(135deg, #2b6cb0 0%, #3182ce 100%);
+      color: white;
+      padding: 30px;
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+    .tagline {
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 5px;
+    }
+    .bill-type {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+    .account-section {
+      padding: 20px 30px;
+      background: #f7fafc;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .account-info {
+      font-size: 12px;
+    }
+    .account-label {
+      color: #718096;
+      font-size: 10px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .account-value {
+      font-weight: bold;
+      color: #1a202c;
+    }
+    .address-section {
+      padding: 25px 30px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .address {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .address-label {
+      font-size: 10px;
+      color: #718096;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .amount-box {
+      text-align: right;
+    }
+    .amount-label {
+      font-size: 10px;
+      color: #718096;
+      text-transform: uppercase;
+    }
+    .amount {
+      font-size: 32px;
+      font-weight: bold;
+      color: #2b6cb0;
+    }
+    .due-date {
+      font-size: 12px;
+      color: #e53e3e;
+      margin-top: 5px;
+    }
+    .usage-section {
+      padding: 20px 30px;
+      border-top: 1px solid #e2e8f0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #2b6cb0;
+      margin-bottom: 15px;
+    }
+    .usage-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 12px;
+      border-bottom: 1px dotted #e2e8f0;
+    }
+    .usage-row:last-child {
+      border-bottom: none;
+    }
+    .usage-label {
+      color: #4a5568;
+    }
+    .usage-value {
+      font-weight: 500;
+    }
+    .charges-section {
+      padding: 20px 30px;
+    }
+    .charge-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .charge-row.total {
+      border-top: 2px solid #2b6cb0;
+      margin-top: 10px;
+      padding-top: 15px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .warning-banner {
+      margin: 20px 30px;
+      padding: 15px;
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .warning-icon {
+      width: 24px;
+      height: 24px;
+      background: #fc8181;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .warning-text {
+      font-size: 11px;
+      color: #c53030;
+    }
+    .footer {
+      padding: 20px 30px;
+      background: #f7fafc;
+      font-size: 10px;
+      color: #718096;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .barcode {
+      margin-top: 15px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      letter-spacing: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="document">
+    <div class="header">
+      <div class="logo">BRITISH GAS</div>
+      <div class="tagline">Energy for a brighter future</div>
+      <div class="bill-type">Electricity Bill</div>
+    </div>
+    
+    <div class="account-section">
+      <div class="account-info">
+        <div class="account-label">Account Number</div>
+        <div class="account-value">8501 2345 6789</div>
+      </div>
+      <div class="account-info">
+        <div class="account-label">Bill Date</div>
+        <div class="account-value">15 October 2025</div>
+      </div>
+      <div class="account-info">
+        <div class="account-label">Bill Period</div>
+        <div class="account-value">15 Sep - 14 Oct 2025</div>
+      </div>
+    </div>
+    
+    <div class="address-section">
+      <div class="address">
+        <div class="address-label">Service Address</div>
+        <strong>Sterling Consultants Ltd</strong><br>
+        45 Commerce Street<br>
+        Manchester<br>
+        M1 4BH
+      </div>
+      <div class="amount-box">
+        <div class="amount-label">Amount Due</div>
+        <div class="amount">£247.83</div>
+        <div class="due-date">Due by: 29 October 2025</div>
+      </div>
+    </div>
+    
+    <div class="usage-section">
+      <div class="section-title">Your Usage This Period</div>
+      <div class="usage-row">
+        <span class="usage-label">Previous Reading (15 Sep)</span>
+        <span class="usage-value">45,892 kWh</span>
+      </div>
+      <div class="usage-row">
+        <span class="usage-label">Current Reading (14 Oct)</span>
+        <span class="usage-value">46,743 kWh</span>
+      </div>
+      <div class="usage-row">
+        <span class="usage-label">Units Used</span>
+        <span class="usage-value">851 kWh</span>
+      </div>
+    </div>
+    
+    <div class="charges-section">
+      <div class="section-title">Charges Breakdown</div>
+      <div class="charge-row">
+        <span>Electricity Usage (851 kWh @ 24.5p)</span>
+        <span>£208.50</span>
+      </div>
+      <div class="charge-row">
+        <span>Standing Charge (30 days @ 45p)</span>
+        <span>£13.50</span>
+      </div>
+      <div class="charge-row">
+        <span>Climate Change Levy</span>
+        <span>£4.68</span>
+      </div>
+      <div class="charge-row">
+        <span>VAT @ 20%</span>
+        <span>£21.15</span>
+      </div>
+      <div class="charge-row total">
+        <span>Total Amount Due</span>
+        <span>£247.83</span>
+      </div>
+    </div>
+    
+    <div class="warning-banner">
+      <div class="warning-icon">!</div>
+      <div class="warning-text">
+        <strong>Document Date Notice:</strong> This bill is dated October 2025, which may be more than 3 months old and might not be accepted for address verification purposes.
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>British Gas Trading Limited, Registered in England No. 3078711</p>
+      <p>Registered Office: Millstream, Maidenhead Road, Windsor, Berkshire SL4 5GD</p>
+      <div class="barcode">||| |||| ||| || |||| ||| ||||</div>
+    </div>
+  </div>
+</body>
+</html>

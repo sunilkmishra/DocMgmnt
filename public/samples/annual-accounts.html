@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Annual Accounts</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .document {
+      background: white;
+      max-width: 750px;
+      width: 100%;
+      padding: 50px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      border: 1px solid #ddd;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid #1a365d;
+    }
+    .company-name {
+      font-size: 24px;
+      color: #1a365d;
+      font-weight: bold;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-top: 10px;
+    }
+    .period {
+      font-size: 12px;
+      color: #999;
+      margin-top: 5px;
+    }
+    .section {
+      margin: 30px 0;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #1a365d;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #f7fafc;
+      border-left: 4px solid #1a365d;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th {
+      background: #edf2f7;
+      padding: 12px 15px;
+      text-align: left;
+      font-weight: bold;
+      color: #1a365d;
+      border-bottom: 2px solid #1a365d;
+    }
+    th.amount {
+      text-align: right;
+    }
+    td {
+      padding: 10px 15px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    td.amount {
+      text-align: right;
+      font-family: 'Courier New', monospace;
+    }
+    tr.total {
+      background: #f7fafc;
+      font-weight: bold;
+    }
+    tr.total td {
+      border-top: 2px solid #1a365d;
+      border-bottom: 2px solid #1a365d;
+    }
+    tr.subtotal td {
+      border-top: 1px solid #1a365d;
+      font-weight: 600;
+    }
+    .indent {
+      padding-left: 30px !important;
+    }
+    .notes {
+      margin-top: 40px;
+      padding: 20px;
+      background: #fffbeb;
+      border: 1px solid #f6e05e;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #744210;
+    }
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+    .signature-section {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .signature {
+      text-align: center;
+      width: 200px;
+    }
+    .signature-line {
+      border-bottom: 1px solid #333;
+      height: 30px;
+      margin-bottom: 5px;
+      font-style: italic;
+      color: #1a365d;
+      padding-top: 10px;
+    }
+    .signature-name {
+      font-size: 11px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="document">
+    <div class="header">
+      <div class="company-name">ACME LIMITED</div>
+      <div class="subtitle">Annual Financial Statements</div>
+      <div class="period">For the Year Ended 31 December 2025</div>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">Statement of Comprehensive Income</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="amount">2025 (£)</th>
+            <th class="amount">2024 (£)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Revenue</td>
+            <td class="amount">2,450,000</td>
+            <td class="amount">1,980,000</td>
+          </tr>
+          <tr>
+            <td>Cost of Sales</td>
+            <td class="amount">(1,470,000)</td>
+            <td class="amount">(1,188,000)</td>
+          </tr>
+          <tr class="subtotal">
+            <td>Gross Profit</td>
+            <td class="amount">980,000</td>
+            <td class="amount">792,000</td>
+          </tr>
+          <tr>
+            <td>Administrative Expenses</td>
+            <td class="amount">(420,000)</td>
+            <td class="amount">(380,000)</td>
+          </tr>
+          <tr>
+            <td>Distribution Costs</td>
+            <td class="amount">(85,000)</td>
+            <td class="amount">(72,000)</td>
+          </tr>
+          <tr class="subtotal">
+            <td>Operating Profit</td>
+            <td class="amount">475,000</td>
+            <td class="amount">340,000</td>
+          </tr>
+          <tr>
+            <td>Finance Costs</td>
+            <td class="amount">(12,500)</td>
+            <td class="amount">(15,000)</td>
+          </tr>
+          <tr class="subtotal">
+            <td>Profit Before Tax</td>
+            <td class="amount">462,500</td>
+            <td class="amount">325,000</td>
+          </tr>
+          <tr>
+            <td>Corporation Tax</td>
+            <td class="amount">(115,625)</td>
+            <td class="amount">(81,250)</td>
+          </tr>
+          <tr class="total">
+            <td>Profit for the Year</td>
+            <td class="amount">346,875</td>
+            <td class="amount">243,750</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="section">
+      <div class="section-title">Statement of Financial Position</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="amount">2025 (£)</th>
+            <th class="amount">2024 (£)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Non-Current Assets</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="indent">Property, Plant & Equipment</td>
+            <td class="amount">850,000</td>
+            <td class="amount">720,000</td>
+          </tr>
+          <tr>
+            <td class="indent">Intangible Assets</td>
+            <td class="amount">125,000</td>
+            <td class="amount">95,000</td>
+          </tr>
+          <tr class="subtotal">
+            <td>Total Non-Current Assets</td>
+            <td class="amount">975,000</td>
+            <td class="amount">815,000</td>
+          </tr>
+          <tr>
+            <td><strong>Current Assets</strong></td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="indent">Inventories</td>
+            <td class="amount">185,000</td>
+            <td class="amount">142,000</td>
+          </tr>
+          <tr>
+            <td class="indent">Trade Receivables</td>
+            <td class="amount">320,000</td>
+            <td class="amount">275,000</td>
+          </tr>
+          <tr>
+            <td class="indent">Cash and Cash Equivalents</td>
+            <td class="amount">425,000</td>
+            <td class="amount">298,000</td>
+          </tr>
+          <tr class="subtotal">
+            <td>Total Current Assets</td>
+            <td class="amount">930,000</td>
+            <td class="amount">715,000</td>
+          </tr>
+          <tr class="total">
+            <td>Total Assets</td>
+            <td class="amount">1,905,000</td>
+            <td class="amount">1,530,000</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="notes">
+      <strong>Notes:</strong><br>
+      1. These accounts have been prepared in accordance with FRS 102, the Financial Reporting Standard applicable in the UK and Republic of Ireland.<br>
+      2. The company qualifies as a small company under the Companies Act 2006.
+    </div>
+    
+    <div class="signature-section">
+      <div class="signature">
+        <div class="signature-line">J. Smith</div>
+        <div class="signature-name">John Smith<br>Director</div>
+      </div>
+      <div class="signature">
+        <div class="signature-line">S. Johnson</div>
+        <div class="signature-name">Sarah Johnson<br>Director</div>
+      </div>
+    </div>
+    
+    <div class="footer">
+      <p>Company Registration Number: 12345678</p>
+      <p>Approved by the Board of Directors on 15 January 2026</p>
+    </div>
+  </div>
+</body>
+</html>
