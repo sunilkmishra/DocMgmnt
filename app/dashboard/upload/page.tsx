@@ -90,6 +90,7 @@ const Loading = () => null
 export default function UploadPage() {
   const searchParams = useSearchParams()
   const [user, setUser] = useState<CurrentUser | null>(null)
+  const [uploadMode, setUploadMode] = useState<"entity" | "document-type">("document-type")
   const [selectedRequirement, setSelectedRequirement] = useState<DocumentRequirement | null>(null)
   const [selectedCustomer, setSelectedCustomer] = useState<string>("")
   const [dragActive, setDragActive] = useState(false)
@@ -208,26 +209,55 @@ export default function UploadPage() {
     })
   }
 
+  const handleEntityUpload = (files: File[]) => {
+    const newFiles: QueuedFile[] = files.map(file => ({
+      id: `${Date.now()}-${file.name}`,
+      file,
+      requirementId: "entity-upload", // Special ID for entity uploads
+      status: "pending",
+      progress: 0,
+      metadata: {
+        name: file.name.split(".")[0],
+        documentType: "",
+        businessAccessLayer: "",
+        geographicAccessLayer: "",
+        expiryDate: "",
+        comments: "Entity level upload - metadata to be added later",
+      },
+    }))
+
+    setUploadQueue(prev => [...prev, ...newFiles])
+  }
+
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
     e.stopPropagation()
     setDragActive(false)
 
-    if (!selectedRequirement) return
-
     const files = Array.from(e.dataTransfer.files)
-    if (files.length > 0) {
+
+    if (uploadMode === "entity") {
+      if (files.length > 0) {
+        handleEntityUpload(files)
+      }
+    } else {
+      if (!selectedRequirement || files.length === 0) return
       openMetadataDialog(files[0])
     }
-  }, [selectedRequirement])
+  }, [uploadMode, selectedRequirement])
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!selectedRequirement || !e.target.files) return
+    if (!e.target.files) return
 
     const files = Array.from(e.target.files)
-    if (files.length > 0) {
+
+    if (uploadMode === "entity") {
+      handleEntityUpload(files)
+    } else {
+      if (!selectedRequirement || files.length === 0) return
       openMetadataDialog(files[0])
     }
+
     e.target.value = ""
   }
 
@@ -285,139 +315,425 @@ export default function UploadPage() {
       <div className="space-y-2">
         <h1 className="text-3xl font-semibold text-foreground">Upload Documents</h1>
         <p className="text-muted-foreground">
-          {user.role === "customer" 
+          {user.role === "customer"
             ? "Upload your required onboarding documents"
             : "Upload documents on behalf of customers"
           }
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left Panel - Document Selection */}
-        <div className="lg:col-span-1 space-y-6">
-          {/* Customer Selection (for RM only) */}
-          {user.role === "relationship_manager" && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">Select Customer</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Choose a customer" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sampleCustomers.map(customer => (
-                      <SelectItem key={customer.id} value={customer.id}>
-                        {customer.companyName}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Document Type Selection */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Document Type</CardTitle>
-              <CardDescription>Select the document you want to upload</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {Object.entries(groupedRequirements).map(([category, requirements]) => (
-                <div key={category}>
-                  <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                    {category}
-                  </h4>
-                  <div className="space-y-1">
-                    {requirements.map(req => {
-                      const existingDoc = getExistingDocument(req.id)
-                      const isSelected = selectedRequirement?.id === req.id
-                      
-                      return (
-                        <button
-                          key={req.id}
-                          onClick={() => setSelectedRequirement(req)}
-                          className={cn(
-                            "w-full text-left px-3 py-2.5 rounded-lg transition-colors text-sm",
-                            isSelected
-                              ? "bg-primary text-primary-foreground"
-                              : "hover:bg-muted"
-                          )}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className={cn(
-                              "truncate",
-                              isSelected ? "text-primary-foreground" : "text-foreground"
-                            )}>
-                              {req.name}
-                            </span>
-                            {existingDoc && (
-                              <Badge 
-                                variant="secondary" 
-                                className={cn(
-                                  "text-xs shrink-0",
-                                  isSelected ? "bg-primary-foreground/20 text-primary-foreground" : getStatusColor(existingDoc.status)
-                                )}
-                              >
-                                {getStatusLabel(existingDoc.status)}
-                              </Badge>
-                            )}
-                            {req.required && !existingDoc && (
-                              <span className={cn(
-                                "text-xs",
-                                isSelected ? "text-primary-foreground/70" : "text-muted-foreground"
-                              )}>
-                                Required
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
+      {/* Upload Mode Selection */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Upload Mode</CardTitle>
+          <CardDescription>Choose how you want to upload documents</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-4 md:grid-cols-2">
+            <div
+              className={cn(
+                "cursor-pointer rounded-lg border-2 p-4 transition-colors",
+                uploadMode === "document-type"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              )}
+              onClick={() => setUploadMode("document-type")}
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-5 w-5 rounded-full border-2 border-current mt-0.5 flex items-center justify-center">
+                  {uploadMode === "document-type" && (
+                    <div className="h-3 w-3 rounded-full bg-current" />
+                  )}
                 </div>
-              ))}
-            </CardContent>
-          </Card>
-        </div>
+                <div>
+                  <h3 className="font-medium text-foreground">Document Type Level Upload</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Upload documents for specific requirement types with detailed metadata and validation.
+                  </p>
+                </div>
+              </div>
+            </div>
 
-        {/* Right Panel - Upload Area */}
-        <div className="lg:col-span-2 space-y-6">
-          {selectedRequirement ? (
-            <>
-              {/* Document Info */}
+            <div
+              className={cn(
+                "cursor-pointer rounded-lg border-2 p-4 transition-colors",
+                uploadMode === "entity"
+                  ? "border-primary bg-primary/5"
+                  : "border-border hover:border-primary/50"
+              )}
+              onClick={() => setUploadMode("entity")}
+            >
+              <div className="flex items-start gap-3">
+                <div className="h-5 w-5 rounded-full border-2 border-current mt-0.5 flex items-center justify-center">
+                  {uploadMode === "entity" && (
+                    <div className="h-3 w-3 rounded-full bg-current" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="font-medium text-foreground">Entity Level Upload</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Upload multiple documents at once without specifying document types. Metadata will be added later.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left Panel - Conditional based on upload mode */}
+        {uploadMode === "document-type" && (
+          <div className="lg:col-span-1 space-y-6">
+            {/* Customer Selection (for RM only) */}
+            {user.role === "relationship_manager" && (
               <Card>
                 <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <CardTitle className="text-lg">{selectedRequirement.name}</CardTitle>
-                      <CardDescription className="mt-1">{selectedRequirement.description}</CardDescription>
-                    </div>
-                    {selectedRequirement.required && (
-                      <Badge variant="secondary" className="bg-amber-100 text-amber-800">
-                        Required
-                      </Badge>
-                    )}
-                  </div>
+                  <CardTitle className="text-base">Select Customer</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="flex flex-wrap gap-4 text-sm">
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Info className="h-4 w-4" />
-                      <span>Accepted: {selectedRequirement.acceptedFormats.map(f => f.toUpperCase()).join(", ")}</span>
+                  <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a customer" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sampleCustomers.map(customer => (
+                        <SelectItem key={customer.id} value={customer.id}>
+                          {customer.companyName}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Document Type Selection */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Document Type</CardTitle>
+                <CardDescription>Select the document you want to upload</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {Object.entries(groupedRequirements).map(([category, requirements]) => (
+                  <div key={category}>
+                    <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                      {category}
+                    </h4>
+                    <div className="space-y-1">
+                      {requirements.map(req => {
+                        const existingDoc = getExistingDocument(req.id)
+                        const isSelected = selectedRequirement?.id === req.id
+
+                        return (
+                          <button
+                            key={req.id}
+                            onClick={() => setSelectedRequirement(req)}
+                            className={cn(
+                              "w-full text-left px-3 py-2.5 rounded-lg transition-colors text-sm",
+                              isSelected
+                                ? "bg-primary text-primary-foreground"
+                                : "hover:bg-muted"
+                            )}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={cn(
+                                "truncate",
+                                isSelected ? "text-primary-foreground" : "text-foreground"
+                              )}>
+                                {req.name}
+                              </span>
+                              {existingDoc && (
+                                <Badge
+                                  variant="secondary"
+                                  className={cn(
+                                    "text-xs shrink-0",
+                                    isSelected ? "bg-primary-foreground/20 text-primary-foreground" : getStatusColor(existingDoc.status)
+                                  )}
+                                >
+                                  {getStatusLabel(existingDoc.status)}
+                                </Badge>
+                              )}
+                              {req.required && !existingDoc && (
+                                <span className={cn(
+                                  "text-xs",
+                                  isSelected ? "text-primary-foreground/70" : "text-muted-foreground"
+                                )}>
+                                  Required
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        )
+                      })}
                     </div>
-                    <div className="flex items-center gap-2 text-muted-foreground">
-                      <Cloud className="h-4 w-4" />
-                      <span>Max size: {selectedRequirement.maxSizeMB}MB</span>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Right Panel - Upload Area */}
+        <div className={cn("space-y-6", uploadMode === "document-type" ? "lg:col-span-2" : "lg:col-span-3")}>
+          {uploadMode === "document-type" ? (
+            selectedRequirement ? (
+              <>
+                {/* Document Info */}
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <CardTitle className="text-lg">{selectedRequirement.name}</CardTitle>
+                        <CardDescription className="mt-1">{selectedRequirement.description}</CardDescription>
+                      </div>
+                      {selectedRequirement.required && (
+                        <Badge variant="secondary" className="bg-amber-100 text-amber-800">
+                          Required
+                        </Badge>
+                      )}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex flex-wrap gap-4 text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Info className="h-4 w-4" />
+                        <span>Accepted: {selectedRequirement.acceptedFormats.map(f => f.toUpperCase()).join(", ")}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <Cloud className="h-4 w-4" />
+                        <span>Max size: {selectedRequirement.maxSizeMB}MB</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Upload Zone */}
+                <Card>
+                  <CardContent className="p-6">
+                    <div
+                      onDragEnter={handleDrag}
+                      onDragLeave={handleDrag}
+                      onDragOver={handleDrag}
+                      onDrop={handleDrop}
+                      className={cn(
+                        "border-2 border-dashed rounded-xl p-8 text-center transition-colors",
+                        dragActive
+                          ? "border-accent bg-accent/5"
+                          : "border-border hover:border-accent/50"
+                      )}
+                    >
+                      <div className="flex flex-col items-center gap-4">
+                        <div className={cn(
+                          "h-16 w-16 rounded-full flex items-center justify-center transition-colors",
+                          dragActive ? "bg-accent/20" : "bg-muted"
+                        )}>
+                          <Upload className={cn(
+                            "h-8 w-8",
+                            dragActive ? "text-accent" : "text-muted-foreground"
+                          )} />
+                        </div>
+                        <div>
+                          <p className="text-lg font-medium text-foreground">
+                            {dragActive ? "Drop your file here" : "Drag and drop your file here"}
+                          </p>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            or click to browse from your computer
+                          </p>
+                        </div>
+                        <label htmlFor="file-upload">
+                          <Input
+                            id="file-upload"
+                            type="file"
+                            className="hidden"
+                            onChange={handleFileSelect}
+                            accept={getAcceptedFormatsString(selectedRequirement.acceptedFormats)}
+                          />
+                          <Button variant="outline" className="cursor-pointer bg-transparent" asChild>
+                            <span>Browse Files</span>
+                          </Button>
+                        </label>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Upload Queue */}
+                {uploadQueue.length > 0 && (
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="text-base">Upload Queue</CardTitle>
+                      <CardDescription>
+                        {completedUploads} of {uploadQueue.length} files uploaded
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {uploadQueue.map(item => {
+                        const FileIcon = getFileIcon(item.file.type)
+
+                        return (
+                          <div
+                            key={item.id}
+                            className={cn(
+                              "flex items-start gap-3 p-4 rounded-lg",
+                              item.status === "error" ? "bg-red-50" : "bg-muted/50"
+                            )}
+                          >
+                            <div className={cn(
+                              "h-10 w-10 rounded-lg flex items-center justify-center shrink-0",
+                              item.status === "error" ? "bg-red-100" : "bg-card"
+                            )}>
+                              <FileIcon className={cn(
+                                "h-5 w-5",
+                                item.status === "error" ? "text-red-600" : "text-muted-foreground"
+                              )} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">
+                                {item.metadata?.name || item.file.name}
+                              </p>
+                              <div className="flex items-center gap-2 flex-wrap mt-1">
+                                <p className="text-xs text-muted-foreground">
+                                  {formatFileSize(item.file.size)}
+                                </p>
+                                {item.metadata?.documentType && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    {item.metadata.documentType}
+                                  </Badge>
+                                )}
+                                {item.metadata?.expiryDate && (
+                                  <span className="text-xs text-muted-foreground">
+                                    Expires: {item.metadata.expiryDate}
+                                  </span>
+                                )}
+                                {item.status === "uploading" && (
+                                  <span className="text-xs text-accent">{item.progress}%</span>
+                                )}
+                                {item.status === "error" && (
+                                  <span className="text-xs text-red-600">{item.error}</span>
+                                )}
+                              </div>
+                              {item.metadata?.businessAccessLayer && (
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  Access: {item.metadata.businessAccessLayer}
+                                  {item.metadata.geographicAccessLayer && ` • ${item.metadata.geographicAccessLayer}`}
+                                </p>
+                              )}
+                              {item.status === "uploading" && (
+                                <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
+                                  <div
+                                    className="h-full bg-accent transition-all duration-300"
+                                    style={{ width: `${item.progress}%` }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                            <div className="shrink-0">
+                              {item.status === "pending" && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8"
+                                  onClick={() => removeFromQueue(item.id)}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              )}
+                              {item.status === "uploading" && (
+                                <Loader2 className="h-5 w-5 text-accent animate-spin" />
+                              )}
+                              {item.status === "success" && (
+                                <div className="h-8 w-8 rounded-full bg-emerald-100 flex items-center justify-center">
+                                  <Check className="h-4 w-4 text-emerald-600" />
+                                </div>
+                              )}
+                              {item.status === "error" && (
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 text-red-600"
+                                  onClick={() => removeFromQueue(item.id)}
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Submit Button */}
+                <div className="flex items-center justify-between">
+                  <Button variant="outline" onClick={resetUpload} className="bg-transparent">
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={simulateUpload}
+                    disabled={pendingUploads === 0}
+                    className="min-w-[150px]"
+                  >
+                    {pendingUploads > 0 ? (
+                      <>Upload {pendingUploads} {pendingUploads === 1 ? "File" : "Files"}</>
+                    ) : (
+                      "No Files to Upload"
+                    )}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Card className="lg:col-span-2">
+                <CardContent className="p-12 text-center">
+                  <div className="flex flex-col items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
+                      <FileText className="h-8 w-8 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-medium text-foreground">Select a Document Type</h3>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Choose a document type from the list to start uploading
+                      </p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
+            )
+          ) : (
+            /* Entity Level Upload UI */
+            <>
+              {/* Customer Selection (for RM only) */}
+              {user.role === "relationship_manager" && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-base">Select Customer</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Select value={selectedCustomer} onValueChange={setSelectedCustomer}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Choose a customer" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {sampleCustomers.map(customer => (
+                          <SelectItem key={customer.id} value={customer.id}>
+                            {customer.companyName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </CardContent>
+                </Card>
+              )}
 
-              {/* Upload Zone */}
+              {/* Upload Zone for Entity Level */}
               <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Entity Level Document Upload</CardTitle>
+                  <CardDescription>
+                    Upload multiple documents at once. Document types and metadata will be assigned later during review.
+                  </CardDescription>
+                </CardHeader>
                 <CardContent className="p-6">
                   <div
                     onDragEnter={handleDrag}
@@ -443,19 +759,19 @@ export default function UploadPage() {
                       </div>
                       <div>
                         <p className="text-lg font-medium text-foreground">
-                          {dragActive ? "Drop your file here" : "Drag and drop your file here"}
+                          {dragActive ? "Drop your files here" : "Drag and drop multiple files here"}
                         </p>
                         <p className="text-sm text-muted-foreground mt-1">
-                          or click to browse from your computer
+                          or click to browse and select multiple files from your computer
                         </p>
                       </div>
                       <label htmlFor="file-upload">
                         <Input
                           id="file-upload"
                           type="file"
+                          multiple
                           className="hidden"
                           onChange={handleFileSelect}
-                          accept={getAcceptedFormatsString(selectedRequirement.acceptedFormats)}
                         />
                         <Button variant="outline" className="cursor-pointer bg-transparent" asChild>
                           <span>Browse Files</span>
@@ -478,7 +794,7 @@ export default function UploadPage() {
                   <CardContent className="space-y-3">
                     {uploadQueue.map(item => {
                       const FileIcon = getFileIcon(item.file.type)
-                      
+
                       return (
                         <div
                           key={item.id}
@@ -504,16 +820,9 @@ export default function UploadPage() {
                               <p className="text-xs text-muted-foreground">
                                 {formatFileSize(item.file.size)}
                               </p>
-                              {item.metadata?.documentType && (
-                                <Badge variant="secondary" className="text-xs">
-                                  {item.metadata.documentType}
-                                </Badge>
-                              )}
-                              {item.metadata?.expiryDate && (
-                                <span className="text-xs text-muted-foreground">
-                                  Expires: {item.metadata.expiryDate}
-                                </span>
-                              )}
+                              <span className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
+                                Entity Upload - Metadata Pending
+                              </span>
                               {item.status === "uploading" && (
                                 <span className="text-xs text-accent">{item.progress}%</span>
                               )}
@@ -521,12 +830,6 @@ export default function UploadPage() {
                                 <span className="text-xs text-red-600">{item.error}</span>
                               )}
                             </div>
-                            {item.metadata?.businessAccessLayer && (
-                              <p className="text-xs text-muted-foreground mt-1">
-                                Access: {item.metadata.businessAccessLayer}
-                                {item.metadata.geographicAccessLayer && ` • ${item.metadata.geographicAccessLayer}`}
-                              </p>
-                            )}
                             {item.status === "uploading" && (
                               <div className="mt-2 h-1.5 bg-muted rounded-full overflow-hidden">
                                 <div
@@ -591,22 +894,6 @@ export default function UploadPage() {
                 </Button>
               </div>
             </>
-          ) : (
-            <Card className="lg:col-span-2">
-              <CardContent className="p-12 text-center">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="h-16 w-16 rounded-full bg-muted flex items-center justify-center">
-                    <FileText className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-medium text-foreground">Select a Document Type</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Choose a document type from the list to start uploading
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           )}
         </div>
       </div>
@@ -782,8 +1069,4 @@ export default function UploadPage() {
       </Dialog>
     </div>
   )
-}
-
-export const unstable_settings = {
-  suspense: true,
 }

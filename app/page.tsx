@@ -33,7 +33,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const [selectedRole, setSelectedRole] = useState<UserRole | "">("")
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState("")
 
@@ -61,7 +60,6 @@ export default function LoginPage() {
   const handleDemoLogin = (user: DemoUser) => {
     setEmail(user.email)
     setPassword(user.password)
-    setSelectedRole(user.role)
   }
 
   return (
@@ -141,20 +139,7 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="role">Select your role</Label>
-                <Select value={selectedRole} onValueChange={(value: UserRole) => setSelectedRole(value)}>
-                  <SelectTrigger className="h-12">
-                    <SelectValue placeholder="Choose your role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="customer">Commercial Customer</SelectItem>
-                    <SelectItem value="relationship_manager">Relationship Manager</SelectItem>
-                    <SelectItem value="analyst">Analyst</SelectItem>
-                    <SelectItem value="admin">Administrator</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+
             </div>
 
             {error && (

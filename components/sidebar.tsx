@@ -19,7 +19,9 @@ import {
   UserCog,
   FileType,
   Building,
-  FileWarning
+  FileWarning,
+  Link as LinkIcon,
+  MessageSquare
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useState, useEffect } from "react"
@@ -49,6 +51,12 @@ const navItems: NavItem[] = [
     href: "/dashboard/upload",
     label: "Upload Documents",
     icon: Upload,
+    roles: ["customer", "relationship_manager"],
+  },
+  {
+    href: "/dashboard/link-documents",
+    label: "Link Documents",
+    icon: LinkIcon,
     roles: ["customer", "relationship_manager"],
   },
   {
@@ -92,6 +100,12 @@ const navItems: NavItem[] = [
     label: "Document Requirements",
     icon: FileWarning,
     roles: ["admin"],
+  },
+  {
+    href: "/dashboard/messages",
+    label: "Messages",
+    icon: MessageSquare,
+    roles: ["customer", "relationship_manager", "analyst", "admin"],
   },
 ]
 

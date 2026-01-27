@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
@@ -89,6 +90,9 @@ export default function ReviewPage() {
   const [reviewComment, setReviewComment] = useState("")
   const [isProcessing, setIsProcessing] = useState(false)
   const [viewingDocument, setViewingDocument] = useState<DocumentWithRequirement | null>(null)
+  const [showEmailTemplate, setShowEmailTemplate] = useState(false)
+  const [emailSubject, setEmailSubject] = useState("")
+  const [emailBody, setEmailBody] = useState("")
   const searchParams = useSearchParams()
 
   useEffect(() => {
@@ -176,6 +180,132 @@ export default function ReviewPage() {
       default:
         return ""
     }
+  }
+
+  const generateEmailTemplate = (doc: DocumentWithRequirement, action: ReviewAction) => {
+    const customerName = doc.customerName
+    const documentName = doc.requirement.name
+    const analystName = user?.name || "Meridian Bank Compliance Team"
+
+    let subject = ""
+    let body = ""
+
+    switch (action) {
+      case "approve":
+        subject = `Document Approved: ${documentName}`
+        body = `Dear ${customerName} Team,
+
+We are pleased to inform you that your submitted document "${documentName}" has been reviewed and approved by our compliance team.
+
+Document Details:
+- Document Type: ${documentName}
+- File Name: ${doc.fileName}
+- Submission Date: ${formatDateTime(doc.uploadedAt)}
+- Review Date: ${formatDateTime(new Date().toISOString())}
+
+Your onboarding process can now proceed to the next stage. If you have any questions about this approval, please don't hesitate to contact your relationship manager.
+
+Best regards,
+${analystName}
+Compliance Analyst
+Meridian Bank`
+        break
+
+      case "reject":
+        subject = `Document Rejected: ${documentName}`
+        body = `Dear ${customerName} Team,
+
+After careful review, your submitted document "${documentName}" has been rejected by our compliance team.
+
+Document Details:
+- Document Type: ${documentName}
+- File Name: ${doc.fileName}
+- Submission Date: ${formatDateTime(doc.uploadedAt)}
+- Review Date: ${formatDateTime(new Date().toISOString())}
+
+Reason for Rejection:
+${reviewComment}
+
+Please prepare a corrected version of this document and resubmit it through our portal. Your relationship manager is available to assist you with any questions about the requirements.
+
+Best regards,
+${analystName}
+Compliance Analyst
+Meridian Bank`
+        break
+
+      case "clarification":
+        subject = `Clarification Required: ${documentName}`
+        body = `Dear ${customerName} Team,
+
+We need additional information regarding your submitted document "${documentName}" to complete our compliance review.
+
+Document Details:
+- Document Type: ${documentName}
+- File Name: ${doc.fileName}
+- Submission Date: ${formatDateTime(doc.uploadedAt)}
+- Review Date: ${formatDateTime(new Date())}
+
+Additional Information Required:
+${reviewComment}
+
+Please provide the requested clarification or updated document through our portal. Your relationship manager is available to assist you with this process.
+
+Best regards,
+${analystName}
+Compliance Analyst
+Meridian Bank`
+        break
+
+      case "defer":
+        subject = `Document Requirement Deferred: ${documentName}`
+        body = `Dear ${customerName} Team,
+
+Your document requirement "${documentName}" has been deferred to a future collection phase in your onboarding process.
+
+Document Details:
+- Document Type: ${documentName}
+- File Name: ${doc.fileName}
+- Submission Date: ${formatDateTime(doc.uploadedAt)}
+- Review Date: ${formatDateTime(new Date())}
+
+Reason for Deferral:
+${reviewComment || "This requirement has been moved to a future collection phase to optimize your onboarding timeline."}
+
+Your onboarding can proceed without this document for now. We will follow up with you when this requirement becomes active again. Your relationship manager will keep you informed of any updates.
+
+Best regards,
+${analystName}
+Compliance Analyst
+Meridian Bank`
+        break
+
+      case "waive":
+        subject = `Document Requirement Waived: ${documentName}`
+        body = `Dear ${customerName} Team,
+
+Your document requirement "${documentName}" has been waived and is no longer required for your onboarding process.
+
+Document Details:
+- Document Type: ${documentName}
+- File Name: ${doc.fileName}
+- Submission Date: ${formatDateTime(doc.uploadedAt)}
+- Review Date: ${formatDateTime(new Date())}
+
+Reason for Waiver:
+${reviewComment || "This requirement has been determined to be unnecessary for your specific onboarding scenario."}
+
+You do not need to provide this document. Your onboarding process can continue without it. If you have any questions, please contact your relationship manager.
+
+Best regards,
+${analystName}
+Compliance Analyst
+Meridian Bank`
+        break
+    }
+
+    setEmailSubject(subject)
+    setEmailBody(body)
   }
 
   return (
@@ -612,7 +742,12 @@ export default function ReviewPage() {
                 Cancel
               </Button>
               <Button
-                onClick={handleReview}
+                onClick={() => {
+                  if (selectedDocument) {
+                    generateEmailTemplate(selectedDocument, reviewAction!)
+                    setShowEmailTemplate(true)
+                  }
+                }}
                 disabled={
                   isProcessing ||
                   ((reviewAction === "reject" || reviewAction === "clarification") && !reviewComment.trim())
@@ -625,7 +760,85 @@ export default function ReviewPage() {
                   reviewAction === "waive" && "bg-slate-600 hover:bg-slate-700"
                 )}
               >
-                {isProcessing ? "Processing..." : getActionTitle()}
+                {isProcessing ? "Processing..." : "Continue to Email"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Email Template Dialog */}
+        <Dialog open={showEmailTemplate} onOpenChange={setShowEmailTemplate}>
+          <DialogContent className="w-full max-w-5xl h-[90vh] flex flex-col overflow-hidden">
+            <DialogHeader className="flex-shrink-0">
+              <DialogTitle>Email Notification</DialogTitle>
+              <DialogDescription>
+                Review and send this email to inform the customer about the document decision.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="flex-1 flex flex-col gap-4 min-h-0 overflow-hidden">
+              <div className="flex-shrink-0 space-y-2">
+                <Label htmlFor="email-subject">Subject</Label>
+                <Input
+                  id="email-subject"
+                  value={emailSubject}
+                  onChange={(e) => setEmailSubject(e.target.value)}
+                />
+              </div>
+
+              <div className="flex-1 flex flex-col min-h-0 space-y-2">
+                <Label htmlFor="email-body">Message</Label>
+                <Textarea
+                  id="email-body"
+                  value={emailBody}
+                  onChange={(e) => setEmailBody(e.target.value)}
+                  className="flex-1 resize-none min-h-[300px]"
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="flex-shrink-0">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowEmailTemplate(false)
+                  setEmailSubject("")
+                  setEmailBody("")
+                  setSelectedDocument(null)
+                  setReviewAction(null)
+                  setReviewComment("")
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={async () => {
+                  setIsProcessing(true)
+                  // Simulate email sending and action processing
+                  await new Promise(resolve => setTimeout(resolve, 2000))
+                  setIsProcessing(false)
+
+                  // Show success message
+                  alert(`${getActionTitle()} completed and email sent successfully to the customer.`)
+
+                  // Close dialogs and reset state
+                  setShowEmailTemplate(false)
+                  setEmailSubject("")
+                  setEmailBody("")
+                  setSelectedDocument(null)
+                  setReviewAction(null)
+                  setReviewComment("")
+                }}
+                disabled={isProcessing}
+                className={cn(
+                  reviewAction === "approve" && "bg-emerald-600 hover:bg-emerald-700",
+                  reviewAction === "reject" && "bg-red-600 hover:bg-red-700",
+                  reviewAction === "clarification" && "bg-orange-600 hover:bg-orange-700",
+                  reviewAction === "defer" && "bg-purple-600 hover:bg-purple-700",
+                  reviewAction === "waive" && "bg-slate-600 hover:bg-slate-700"
+                )}
+              >
+                {isProcessing ? "Processing..." : `${getActionTitle()} and Send Mail`}
               </Button>
             </DialogFooter>
           </DialogContent>
